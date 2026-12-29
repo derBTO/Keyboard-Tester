@@ -1,0 +1,79 @@
+name: Release
+
+# Baut die Downloads. Mit einem Tag wie v1.0.0 entsteht daraus ein Release,
+# beim Start von Hand liegen die Dateien nur beim Workflow-Lauf.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows-x64 }
+          - { os: macos-15, name: macOS-Apple-Silicon }
+          - { os: macos-15-intel, name: macOS-Intel }
+          - { os: ubuntu-24.04, name: Linux-x64 }
+    runs-on: ${{ matrix.os }}
+    env:
+      ARCHIVE: Keyboard-Tester-${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 \
+            libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
+            libxcb-shape0 libxcb-xinerama0 libxcb-xkb1
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -v
+      - if: github.ref_type == 'tag'
+        name: Tag und Programmversion vergleichen
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(python -m keyboard_tester --version)"
+      - run: pyinstaller --noconfirm packaging/keyboard-tester.spec
+      - if: runner.os == 'Windows'
+        run: |
+          $p = Start-Process dist\KeyboardTester\KeyboardTester.exe --selftest -Wait -PassThru
+          if ($p.ExitCode) { exit $p.ExitCode }
+          Compress-Archive dist\KeyboardTester "$env:ARCHIVE.zip"
+      - if: runner.os == 'macOS'
+        run: |
+          "dist/Keyboard Tester.app/Contents/MacOS/KeyboardTester" --selftest
+          ditto -c -k --keepParent "dist/Keyboard Tester.app" "$ARCHIVE.zip"
+      - if: runner.os == 'Linux'
+        run: |
+          QT_QPA_PLATFORM=offscreen dist/KeyboardTester/KeyboardTester --selftest
+          tar -czf "$ARCHIVE.tar.gz" -C dist KeyboardTester
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ARCHIVE }}
+          path: ${{ env.ARCHIVE }}.*
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+          path: files
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd files
+          sha256sum * > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" * --title "Keyboard Tester $GITHUB_REF_NAME" --generate-notes
