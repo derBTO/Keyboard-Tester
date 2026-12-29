@@ -1,4 +1,4 @@
-"""Gezeichnete Tastatur, passt sich der Fenstergröße an."""
+"""Painted keyboard that scales with the window."""
 
 from __future__ import annotations
 
@@ -26,11 +26,11 @@ class KeyboardView(QWidget):
         self.state = state
         self.legend = legend
         self.teaching: str | None = None
-        self.names: dict[str, str] = {}  # Namen unbekannter Signale
+        self.names: dict[str, str] = {}  # names of unknown signals
         self.setMouseTracking(True)
         self.setMinimumSize(760, 270)
 
-    # --- Geometrie ---
+    # --- Geometry ---
 
     def _all_keys(self) -> list[layouts.Key]:
         width, height = self.state.keyboard.size
@@ -53,7 +53,7 @@ class KeyboardView(QWidget):
         x, y = dx + key.x * scale + gap, dy + key.y * scale + gap
         w, h = key.w * scale - 2 * gap, key.h * scale - 2 * gap
         path = QPainterPath()
-        if key.iso_enter:  # oben 1,5 breit, unten 1,25
+        if key.iso_enter:  # 1.5 wide at the top, 1.25 at the bottom
             upper, lower = QPainterPath(), QPainterPath()
             upper.addRoundedRect(QRectF(x, y, w, scale - 2 * gap), radius, radius)
             lower.addRoundedRect(QRectF(x + scale / 4, y, w - scale / 4, h), radius, radius)
@@ -66,7 +66,7 @@ class KeyboardView(QWidget):
         scale, dx, dy = self._transform(keys)
         return next((k for k in keys if self._path(k, scale, dx, dy).contains(point)), None)
 
-    # --- Zeichnen ---
+    # --- Painting ---
 
     def paintEvent(self, _event):
         painter = QPainter(self)
@@ -131,7 +131,7 @@ class KeyboardView(QWidget):
         painter.setFont(self._font(scale * 0.22))
         if altgr:
             painter.drawText(box, flag.AlignRight | flag.AlignBottom, altgr)
-        if count > 1:  # Mehrfachzählung macht prellende Kontakte sichtbar
+        if count > 1:  # the count reveals bouncing contacts
             painter.drawText(box, flag.AlignRight | flag.AlignTop, str(min(count, 999)))
 
     def _label(self, code: str) -> tuple[str, str, str]:
@@ -139,7 +139,7 @@ class KeyboardView(QWidget):
             return self.names[code], "", ""
         return layouts.label(code, self.legend, self.state.keyboard)
 
-    # --- Maus ---
+    # --- Mouse ---
 
     def mousePressEvent(self, event):
         self.clicked.emit()

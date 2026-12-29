@@ -1,5 +1,7 @@
 # Tastatur oder Beschriftung hinzufügen
 
+[English](ADDING-A-KEYBOARD.md) | **Deutsch**
+
 Alles steht in `src/keyboard_tester/layouts.py`. Eine Tastatur ohne eigenes Modell kannst du trotzdem testen: Tasten, die im gewählten Modell fehlen, erscheinen unter „Weitere Signale“.
 
 ## Neues Modell

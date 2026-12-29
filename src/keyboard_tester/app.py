@@ -1,4 +1,4 @@
-"""Hauptfenster und Programmstart."""
+"""Main window and program start."""
 
 from __future__ import annotations
 
@@ -81,7 +81,7 @@ class MainWindow(QMainWindow):
         self.state = TestState(layouts.build(self.keyboard_id, self.legend_id))
         self.view = KeyboardView(self.state, layouts.LEGENDS[self.legend_id])
         self.log: deque[str] = deque(maxlen=LOG_LINES)
-        self.device = None  # laufende DeviceCapture
+        self.device = None  # running DeviceCapture
         self.last_event: KeyEvent | None = None
         self.system = capture.create_system(self.handle_event, self.accepts_input)
 
@@ -95,7 +95,7 @@ class MainWindow(QMainWindow):
         value = self.settings.value(name)
         return value if value in allowed else fallback
 
-    # --- Aufbau ---
+    # --- Layout ---
 
     def _build_ui(self, language: str) -> None:
         self.keyboard_box, self.legend_box = QComboBox(), QComboBox()
@@ -208,7 +208,7 @@ class MainWindow(QMainWindow):
 
     def start(self) -> None:
         self.system.start()
-        # Unter Windows braucht Geräte-RAW keine Freigabe und ist deshalb vorgewählt.
+        # Device RAW needs no permission on Windows, so it is on by default there.
         default = "true" if sys.platform == "win32" else "false"
         if self.settings.value("raw", default) == "true":
             self.set_raw(True, quiet=True)
@@ -247,7 +247,7 @@ class MainWindow(QMainWindow):
         for info in found:
             self.device_box.addItem(str(info), info.id)
         self.device_box.setEnabled(bool(found))
-        if self.settings.value("keyboard") is None:  # noch nichts gewählt: Modell erkennen
+        if self.settings.value("keyboard") is None:  # nothing chosen yet: detect the model
             for info in found:
                 model = layouts.KNOWN_DEVICES.get((info.vendor, info.product))
                 if model:
@@ -255,7 +255,7 @@ class MainWindow(QMainWindow):
                     self._apply_layout()
                     break
 
-    # --- Ereignisse ---
+    # --- Events ---
 
     def handle_event(self, event: KeyEvent) -> None:
         wanted = self.device_box.currentData()
@@ -266,8 +266,8 @@ class MainWindow(QMainWindow):
         code = self._resolve(event)
         if not event.repeat:
             self._add_log(event, code)
-        # Läuft Geräte-RAW, zählt nur das, was wirklich von der Tastatur kommt.
-        # Die Systemcodes stehen dann zum Vergleich im Protokoll.
+        # With device RAW running, only what really comes from the keyboard counts.
+        # The system codes stay in the log for comparison.
         if self.device and event.source == "system":
             return
         self.last_event = event
@@ -288,7 +288,7 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def _resolve(self, event: KeyEvent) -> str:
-        """Ereignis einer Taste auf dem Bildschirm zuordnen."""
+        """Map an event to a key on screen."""
         codes = self.state.keyboard.codes
         if event.code in codes:
             return event.code
@@ -306,7 +306,7 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def _teach_key(event: KeyEvent) -> str:
-        # QSettings behandelt Schrägstriche als Gruppen, im Rohwert kommen keine vor.
+        # QSettings treats slashes as groups, raw values contain none.
         return f"taught/{event.source}|{event.signature}"
 
     def _teach(self, event: KeyEvent, code: str) -> None:
@@ -352,7 +352,7 @@ class MainWindow(QMainWindow):
     def _taught_keys(self) -> list[str]:
         return [k for k in self.settings.allKeys() if k.startswith("taught/")]
 
-    # --- Anzeige ---
+    # --- Display ---
 
     def _name(self, code: str) -> str:
         return self.view.names.get(code) or layouts.full_label(
@@ -411,7 +411,7 @@ class MainWindow(QMainWindow):
         self.held_label.setText(tr("held", keys=held) if held else tr("held_none"))
         self.view.update()
 
-    # --- Bedienung ---
+    # --- Controls ---
 
     def _layout_chosen(self) -> None:
         self._apply_layout()
@@ -463,7 +463,7 @@ class MainWindow(QMainWindow):
             self.banner.setText(self.message if active else tr("inactive"))
             self.banner.setProperty("warn", not active)
             self.banner.style().polish(self.banner)
-            if not active:  # Loslassen kommt ohne Fokus nicht mehr an
+            if not active:  # key releases no longer arrive without focus
                 self.state.release_all()
                 self.refresh()
 
@@ -479,10 +479,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument(
         "--selftest", action="store_true",
-        help="Fenster kurz öffnen, Eingabemodule starten und beenden (für automatische Tests)")
+        help="open the window briefly, start the input modules and quit (for automated tests)")
     options = parser.parse_args(argv)
     if sys.platform.startswith("linux"):
-        # Eingabemethoden würden tote Tasten wie ^ und ´ abfangen.
+        # Input methods would swallow dead keys such as ^ and ´.
         os.environ["QT_IM_MODULE"] = "none"
         os.environ.pop("QT_IM_MODULES", None)
     app = QApplication(sys.argv[:1])

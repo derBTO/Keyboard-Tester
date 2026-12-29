@@ -1,4 +1,4 @@
-"""Linux: Qt-Tastenereignisse (X11 und Wayland) und evdev (/dev/input)."""
+"""Linux: Qt key events (X11 and Wayland) and evdev (/dev/input)."""
 
 from __future__ import annotations
 
@@ -30,14 +30,14 @@ class SystemCapture:
         QApplication.instance().installEventFilter(self._filter)
 
     def _handle(self, event, pressed: bool) -> None:
-        # Bei Tastenwiederholung meldet X11 auch das Loslassen mehrfach.
+        # X11 also repeats the release while a key auto-repeats.
         if event.isAutoRepeat() and not pressed:
             return
         scancode = event.nativeScanCode()
         self._emit(KeyEvent(
             source="system",
             raw=f"{scancode:02X}",
-            code=keycodes.EVDEV.get(scancode - 8),  # X11 und Wayland zählen ab 8
+            code=keycodes.EVDEV.get(scancode - 8),  # X11 and Wayland start at 8
             pressed=pressed,
             details=f"Keycode {scancode} Keysym {event.nativeVirtualKey():X}",
             repeat=event.isAutoRepeat(),
@@ -85,7 +85,7 @@ class DeviceCapture:
                 self._keyboards.setdefault(info.id, info)
             found.append((fd, info))
         for fd, info in found:
-            # Auch Medien- und Mausinterfaces derselben Tastatur mitlesen
+            # Also read the media and mouse interfaces of the same keyboard
             if info.id in self._keyboards:
                 notifier = QSocketNotifier(fd, QSocketNotifier.Type.Read)
                 notifier.activated.connect(lambda *_, fd=fd: self._read(fd))
@@ -114,7 +114,7 @@ class DeviceCapture:
             data = os.read(fd, EVENT.size * 64)
         except BlockingIOError:
             return
-        except OSError:  # Tastatur abgezogen
+        except OSError:  # keyboard unplugged
             self._close(fd)
             return
         if self._is_active():
@@ -127,7 +127,7 @@ class DeviceCapture:
         if kind == EV_MSC and number == MSC_SCAN:
             self._scan[fd] = value & 0xFFFFFFFF
         elif kind == EV_KEY:
-            if 0x110 <= number <= 0x117 and not known:  # Maustasten
+            if 0x110 <= number <= 0x117 and not known:  # mouse buttons
                 return
             scan = self._scan.pop(fd, None)
             self._emit(KeyEvent(

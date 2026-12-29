@@ -1,3 +1,3 @@
-"""Keyboard Tester: zeigt, welche Tasten einer Tastatur ankommen."""
+"""Keyboard Tester: shows which keys of a keyboard arrive."""
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"

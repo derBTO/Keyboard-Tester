@@ -1,6 +1,6 @@
-# PyInstaller-Bauanleitung: pyinstaller packaging/keyboard-tester.spec
-# Ordner statt Einzeldatei: startet schneller, löst seltener Virenscanner aus und
-# lässt die Qt-Bibliotheken austauschbar (Bedingung der LGPL).
+# PyInstaller build file: pyinstaller packaging/keyboard-tester.spec
+# A folder instead of a single file: starts faster, triggers fewer virus scanners and
+# keeps the Qt libraries replaceable (a condition of the LGPL).
 import re
 import sys
 from pathlib import Path
@@ -21,7 +21,7 @@ analysis = Analysis(
     ],
     excludes=["tkinter", "PySide6.QtNetwork", "PySide6.QtQml", "PySide6.QtQuick"],
 )
-# Teile von Qt, die diese Oberfläche nicht braucht (rund 30 MB)
+# Parts of Qt that this UI does not need (about 30 MB)
 UNUSED = ("opengl32sw", "qdirect2d", "qtuiotouch", "qt6network", "qtnetwork", "translations")
 for name in ("binaries", "datas"):
     kept = [e for e in getattr(analysis, name) if not any(u in e[0].lower() for u in UNUSED)]

@@ -1,4 +1,4 @@
-"""macOS: NSEvent (ohne Freigabe) und IOKit HID (Freigabe "Eingabeüberwachung")."""
+"""macOS: NSEvent (no permission) and IOKit HID (permission "Input Monitoring")."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ _send_address = ctypes.cast(objc.objc_msgSend, c_void_p).value
 
 
 def _message(name: str, result):
-    """Objective-C-Methode ohne Argumente als Funktion."""
+    """Objective-C method without arguments as a function."""
     selector = _selector(name.encode())
     function = ctypes.CFUNCTYPE(result, c_void_p, c_void_p)(_send_address)
     return lambda target: function(target, selector)
@@ -47,12 +47,12 @@ _data1 = _message("data1", c_long)
 KEY_DOWN, KEY_UP, FLAGS_CHANGED, SYSTEM_DEFINED = 10, 11, 12, 14
 COMMAND = 1 << 20
 KVK_CAPS_LOCK = 0x39
-# Taste -> Bit in modifierFlags, getrennt nach links und rechts
+# Key -> bit in modifierFlags, separate for left and right
 MODIFIER_BITS = {
     0x3B: 0x0001, 0x38: 0x0002, 0x3C: 0x0004, 0x37: 0x0008, 0x36: 0x0010,
     0x3A: 0x0020, 0x3D: 0x0040, 0x3E: 0x2000, 0x3F: 0x800000,
 }
-# NX_KEYTYPE_*: Sondertasten der obersten Reihe
+# NX_KEYTYPE_*: special keys of the top row
 MEDIA_KEYS = {
     0: "AudioVolumeUp", 1: "AudioVolumeDown", 2: "BrightnessUp", 3: "BrightnessDown",
     7: "AudioVolumeMute", 14: "Eject", 16: "MediaPlayPause", 17: "MediaTrackNext",
@@ -63,7 +63,7 @@ ISO_TYPE = int.from_bytes(b"ISO ", "big")
 try:
     _kbd_type = _bind(carbon, "LMGetKbdType", ctypes.c_uint8)
     _layout_type = _bind(carbon, "KBGetLayoutType", c_uint32, ctypes.c_int16)
-except AttributeError:  # alte Carbon-Funktionen, könnten einmal wegfallen
+except AttributeError:  # old Carbon functions that may disappear one day
     _kbd_type = _layout_type = None
 
 
@@ -91,11 +91,11 @@ class SystemCapture(QAbstractNativeEventFilter):
         if kind in (KEY_DOWN, KEY_UP):
             repeat = kind == KEY_DOWN and _is_repeat(event)
             self._key(event, kind == KEY_DOWN, repeat)
-            return not _flags(event) & COMMAND, 0  # Cmd+Q usw. weiter erlauben
+            return not _flags(event) & COMMAND, 0  # keep Cmd+Q etc. working
         if kind == FLAGS_CHANGED:
             kvk = _key_code(event)
             bit = MODIFIER_BITS.get(kvk, 0)
-            # Die Feststelltaste meldet nur das Umschalten: als Impuls werten.
+            # Caps Lock only reports toggling: treat it as a pulse.
             self._key(event, None if kvk == KVK_CAPS_LOCK else bool(_flags(event) & bit))
         elif kind == SYSTEM_DEFINED and _subtype(event) == 8:
             data = _data1(event)
@@ -211,7 +211,7 @@ class DeviceCapture:
         self._manager = None
         self._devices: dict[int, DeviceInfo] = {}
         self._keyboards: dict[str, DeviceInfo] = {}
-        self._callback = CALLBACK(self._on_value)  # Referenz halten
+        self._callback = CALLBACK(self._on_value)  # keep a reference
 
     def start(self) -> None:
         if _check_access(LISTEN) != GRANTED and not _request_access(LISTEN):
@@ -228,7 +228,7 @@ class DeviceCapture:
         _hid_schedule(self._manager, _main_loop(), _global(cf, "kCFRunLoopCommonModes"))
         result = _hid_open(self._manager, 0)
         self._read_devices()
-        # Einzelne Geräte dürfen fehlen, etwa die gesperrte interne Tastatur.
+        # Single devices may be missing, such as a locked internal keyboard.
         if result and not self._keyboards:
             self.stop()
             raise DeviceError("failed", f"IOHIDManagerOpen {result & 0xFFFFFFFF:08X}")
@@ -266,7 +266,7 @@ class DeviceCapture:
         return self._devices[device]
 
     def _on_value(self, _context, _result, _sender, value) -> None:
-        # Der HID-Manager liefert auch Eingaben für andere Programme: verwerfen.
+        # The HID manager also delivers input meant for other programs: discard it.
         if not self._is_active() or _value_length(value) > 8:
             return
         element = _value_element(value)
@@ -276,10 +276,10 @@ class DeviceCapture:
         code = keycodes.from_hid(page, usage)
         raw = f"Usage {page:02X}:{usage:02X}"
         if code or page in (0x07, 0x0C):
-            # 0x00-0x03 und 0xFFFFFFFF sind Statuswerte des Tastenfelds.
+            # 0x00-0x03 and 0xFFFFFFFF are status values of the key array.
             if (page == 0x07 and usage < 4) or usage in (0, 0xFFFFFFFF):
                 return
             self._emit(KeyEvent(
-                "device", raw, code, number != 0, f"Wert {number}", info))
+                "device", raw, code, number != 0, f"Value {number}", info))
         elif number and (page >= 0xFF00 or (info.vendor, info.product) in KNOWN_DEVICES):
             self._emit(KeyEvent("device", f"{raw} = {number}", None, None, "", info))

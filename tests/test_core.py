@@ -1,4 +1,4 @@
-"""Prüft Tabellen, Layouts, Testzustand und Fensterlogik ohne echte Tastatur."""
+"""Test tables, layouts, test state and window logic without a real keyboard."""
 
 import os
 import sys
@@ -34,12 +34,12 @@ def window(tmp_path):
 def test_layout_is_consistent(keyboard, legend):
     model = layouts.build(keyboard, legend)
     codes = [k.code for k in model.keys]
-    assert len(codes) == len(set(codes)), "Taste doppelt"
+    assert len(codes) == len(set(codes)), "duplicate key"
     assert all(c in keycodes.ALL_CODES or c.startswith("Special:") for c in codes)
     for a in model.keys:
         for b in model.keys:
             if a is not b:
-                # Der ISO-Enter ist unten links ausgespart, dort sitzt "#".
+                # The ISO Enter has a notch at the bottom left, "#" sits there.
                 ax = a.x + 0.25 if a.iso_enter and b.y > a.y else a.x
                 bx = b.x + 0.25 if b.iso_enter and a.y > b.y else b.x
                 overlap = (ax < b.x + b.w - 1e-6 and bx < a.x + a.w - 1e-6
@@ -51,7 +51,7 @@ def test_key_counts():
     assert len(layouts.build("full", "de").keys) == 105
     assert len(layouts.build("full", "us").keys) == 104
     assert len(layouts.build("tkl", "de").keys) == 88
-    # Osmium: Fn statt rechter Windows-Taste, Sondertasten zählen nicht mit
+    # Osmium: Fn instead of the right Windows key, special keys are not counted
     assert TestState(layouts.build("osmium", "de")).total == 104
 
 
@@ -62,7 +62,7 @@ def test_german_legend_swaps_y_and_z():
     assert layouts.label("KeyQ", german) == ("Q", "", "@")
 
 
-# --- Rohcodes ---
+# --- Raw codes ---
 
 def test_every_pc_key_is_reachable_on_windows_and_linux():
     for legend in layouts.LEGENDS:
@@ -89,8 +89,8 @@ def test_windows_raw_input_quirks():
     f = keycodes.from_win_rawinput
     assert f(0x45, False, False, 0x90) == ("NumLock", False)
     assert f(0x1D, False, True, 0x13) == ("Pause", False)
-    assert f(0x45, False, False, 0xFF) == (None, True)  # zweiter Teil von Pause
-    assert f(0x2A, True, False, 0xFF) == (None, True)  # künstliche Umschalttaste
+    assert f(0x45, False, False, 0xFF) == (None, True)  # second part of Pause
+    assert f(0x2A, True, False, 0xFF) == (None, True)  # fake Shift
     assert f(0x38, True, False, 0x12) == ("AltRight", False)
     assert f(0x56, False, False, 0xE2) == ("IntlBackslash", False)
 
@@ -101,7 +101,7 @@ def test_mac_iso_swap():
     assert keycodes.from_mac_kvk(0x32, iso=False) == "Backquote"
 
 
-# --- Fensterlogik ---
+# --- Window logic ---
 
 def test_key_turns_green_and_is_counted(window):
     window.handle_event(KeyEvent("system", "1E", "KeyA", True))

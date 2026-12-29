@@ -1,7 +1,7 @@
-"""Tastaturmodelle (Position der Tasten) und Beschriftungen.
+"""Keyboard models (key positions) and legends.
 
-Neue Tastatur hinzufügen: siehe docs/TASTATUR-HINZUFUEGEN.md.
-Alle Maße sind in Tasteneinheiten, eine Buchstabentaste ist 1 x 1.
+To add a keyboard, see docs/ADDING-A-KEYBOARD.md.
+All sizes are in key units, a letter key is 1 x 1.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ class Key:
     w: float = 1.0
     h: float = 1.0
     iso_enter: bool = False
-    special: bool = False  # Zusatztaste ohne genormten Code, zählt nicht zur Pflicht
+    special: bool = False  # extra key without a standard code, not counted
 
 
 @dataclass(frozen=True)
@@ -37,7 +37,7 @@ class Keyboard:
 
 
 def _row(y: float, x: float, spec: str) -> list[Key]:
-    """Tasten nebeneinander setzen: "Tab:1.5 KeyQ _:0.25" (Name:Breite, _ = Lücke)."""
+    """Place keys side by side: "Tab:1.5 KeyQ _:0.25" (name:width, _ = gap)."""
     keys = []
     for part in spec.split():
         code, _, width = part.partition(":")
@@ -152,11 +152,11 @@ def apple(iso: bool) -> Keyboard:
         "MetaLeft": "⌘", "MetaRight": "⌘", "NumLock": "Clear", "Delete": "⌦",
         "Home": "↖", "End": "↘", "PageUp": "⇞", "PageDown": "⇟",
     }
-    return Keyboard("apple", "Apple mit Ziffernblock", tuple(keys), labels)
+    return Keyboard("apple", "Apple 100 %", tuple(keys), labels)
 
 
 def osmium(iso: bool) -> Keyboard:
-    """Gigabyte Aivia Osmium: fünf G-Tasten, zwei Räder, Aivia-Profiltaste."""
+    """Gigabyte Aivia Osmium: five G keys, two wheels, Aivia profile key."""
     top = 1.5
     bottom = PC_BOTTOM.replace("MetaRight", "Fn")
     keys = [
@@ -182,12 +182,12 @@ KEYBOARDS = {
     "full": full, "tkl": tkl, "compact": compact, "apple": apple, "osmium": osmium,
 }
 
-# Tastaturen, die anhand von USB-Hersteller- und Produktnummer erkannt werden
+# Keyboards recognised by USB vendor and product ID
 KNOWN_DEVICES = {(0x1044, 0x7A03): "osmium"}
 
 
-# --- Beschriftungen ---------------------------------------------------------
-# Je Taste: normal, mit Umschalt, mit AltGr
+# --- Legends ---------------------------------------------------------
+# Per key: plain, with Shift, with AltGr
 
 _US = {
     "Backquote": "` ~", "Digit1": "1 !", "Digit2": "2 @", "Digit3": "3 #", "Digit4": "4 $",
@@ -267,7 +267,7 @@ def build(keyboard_id: str, legend_id: str) -> Keyboard:
 
 
 def label(code: str, legend: Legend, keyboard: Keyboard | None = None) -> tuple[str, str, str]:
-    """Beschriftung als (normal, Umschalt, AltGr)."""
+    """Legend as (plain, Shift, AltGr)."""
     if keyboard and code in keyboard.labels:
         return keyboard.labels[code], "", ""
     if code in legend.chars:
@@ -283,7 +283,7 @@ def label(code: str, legend: Legend, keyboard: Keyboard | None = None) -> tuple[
 
 
 def full_label(code: str, legend: Legend, keyboard: Keyboard | None = None) -> str:
-    """Einzeiliger Name für Listen und Protokoll."""
+    """One-line name for lists and the log."""
     text = label(code, legend, keyboard)[0]
     if code == "Space":
         return "Leertaste" if legend.id == "de" else "Space"

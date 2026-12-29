@@ -1,12 +1,12 @@
-"""Übersetzung der Rohcodes aller Systeme in einheitliche Tastennamen.
+"""Translate the raw codes of every system into common key names.
 
-Die Namen folgen dem Web-Standard "UI Events KeyboardEvent code Values".
-Sie bezeichnen die Position der Taste, nicht das aufgedruckte Zeichen:
-"KeyY" ist auf einer deutschen Tastatur mit Z beschriftet.
+The names follow the web standard "UI Events KeyboardEvent code Values".
+They describe the position of a key, not the printed character:
+"KeyY" is labelled Z on a German keyboard.
 """
 
-# Name | HID-Usage (Seite 0x07) | Windows Scancode Set 1 | Linux evdev | macOS kVK
-# Windows, HID und macOS hexadezimal, evdev dezimal, "-" = nicht vorhanden.
+# Name | HID usage (page 0x07) | Windows scan code set 1 | Linux evdev | macOS kVK
+# Windows, HID and macOS in hex, evdev in decimal, "-" = does not exist.
 _TABLE = """
 Escape 29 01 1 35
 Digit1 1E 02 2 12
@@ -179,16 +179,16 @@ for _line in _TABLE.split("\n"):
         if _value != "-":
             _number = int(_value, _base)
             if _number in _target:
-                raise ValueError(f"Doppelter Code {_value} bei {_name}")
+                raise ValueError(f"Duplicate code {_value} for {_name}")
             _target[_number] = _name
 
 ALL_CODES = frozenset(line.split()[0] for line in _TABLE.split("\n") if line)
 
-# Zweite Schreibweisen derselben Taste
-HID_KEYBOARD[0x32] = "Backslash"  # Non-US "#", die Taste links neben dem ISO-Enter
-WIN_SCANCODE[0x54] = "PrintScreen"  # Alt+Druck
+# Second code for the same key
+HID_KEYBOARD[0x32] = "Backslash"  # Non-US "#", the key left of the ISO Enter
+WIN_SCANCODE[0x54] = "PrintScreen"  # Alt+PrtSc
 
-# HID-Seite 0x0C (Consumer): Medientasten und Lautstärkeräder
+# HID page 0x0C (Consumer): media keys and volume wheels
 HID_CONSUMER = {
     0x6F: "BrightnessUp",
     0x70: "BrightnessDown",
@@ -212,10 +212,10 @@ HID_CONSUMER = {
     0x227: "BrowserRefresh",
     0x22A: "BrowserFavorites",
 }
-# HID-Seite 0x01 (Generic Desktop): Systemtasten
+# HID page 0x01 (Generic Desktop): system keys
 HID_SYSTEM = {0x81: "Power", 0x82: "Sleep", 0x83: "WakeUp"}
 
-# Windows meldet Medientasten oft ohne Scancode, nur mit virtuellem Tastencode.
+# Windows often reports media keys without a scan code, only a virtual key code.
 WIN_VK = {
     0xA6: "BrowserBack",
     0xA7: "BrowserForward",
@@ -237,12 +237,12 @@ WIN_VK = {
     0xB7: "LaunchApp2",
 }
 
-# macOS meldet diese PC-Tasten als F13 bis F15.
+# macOS reports these PC keys as F13 to F15.
 MAC_PC_ALIASES = {"F13": "PrintScreen", "F14": "ScrollLock", "F15": "Pause"}
 
 
 def from_hid(page: int, usage: int) -> str | None:
-    """HID-Usage in einen Tastennamen übersetzen."""
+    """Translate a HID usage into a key name."""
     if page == 0x07:
         return HID_KEYBOARD.get(usage)
     if page == 0x0C:
@@ -255,27 +255,27 @@ def from_hid(page: int, usage: int) -> str | None:
 
 
 def from_win_message(scancode: int, extended: bool, vk: int) -> str | None:
-    """WM_KEYDOWN/WM_KEYUP übersetzen.
+    """Translate WM_KEYDOWN/WM_KEYUP.
 
-    Fensternachrichten vertauschen gegenüber der Hardware NumLock und Pause:
-    NumLock kommt mit Extended-Bit, Pause ohne.
+    Window messages swap NumLock and Pause compared with the hardware:
+    NumLock has the extended bit, Pause does not.
     """
     if scancode == 0:
         return WIN_VK.get(vk)
     if scancode == 0x45:
         return "NumLock" if extended else "Pause"
-    if scancode == 0x36:  # rechte Umschalttaste, Extended-Bit je nach Windows-Version
+    if scancode == 0x36:  # right Shift, extended bit depends on the Windows version
         return "ShiftRight"
     return WIN_SCANCODE.get(scancode | (0xE000 if extended else 0)) or WIN_VK.get(vk)
 
 
 def from_win_rawinput(make: int, e0: bool, e1: bool, vk: int) -> tuple[str | None, bool]:
-    """WM_INPUT übersetzen. Rückgabe: (Taste, ignorieren)."""
-    if make == 0xFF:  # Pufferüberlauf der Tastatur
+    """Translate WM_INPUT. Returns (key, ignore)."""
+    if make == 0xFF:  # keyboard buffer overrun
         return None, True
-    if e1:  # Pause sendet E1 1D 45, Windows macht daraus zwei Ereignisse
+    if e1:  # Pause sends E1 1D 45, Windows turns it into two events
         return ("Pause", False) if make == 0x1D else (None, True)
-    if e0 and make in (0x2A, 0x36):  # künstliche Umschalttaste bei Navigationstasten
+    if e0 and make in (0x2A, 0x36):  # fake Shift around navigation keys
         return None, True
     if make == 0x45:
         if vk == 0x13:
@@ -287,7 +287,7 @@ def from_win_rawinput(make: int, e0: bool, e1: bool, vk: int) -> tuple[str | Non
 
 
 def from_mac_kvk(kvk: int, iso: bool) -> str | None:
-    """macOS vertauscht auf ISO-Tastaturen die Codes 0x0A und 0x32."""
+    """macOS swaps codes 0x0A and 0x32 on ISO keyboards."""
     if iso and kvk in (0x0A, 0x32):
         kvk = 0x3C - kvk
     return MAC_KVK.get(kvk)

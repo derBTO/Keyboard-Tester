@@ -1,4 +1,4 @@
-"""Testzustand ohne Oberfläche: was wurde gedrückt, was fehlt noch."""
+"""Test state without UI: what was pressed, what is missing."""
 
 from __future__ import annotations
 
@@ -6,16 +6,16 @@ from .layouts import Keyboard
 
 
 class TestState:
-    __test__ = False  # kein pytest-Test
+    __test__ = False  # not a pytest test
 
     def __init__(self, keyboard: Keyboard):
         self.keyboard = keyboard
         self.counts: dict[str, int] = {}
-        self.held: dict[str, None] = {}  # geordnete Menge
+        self.held: dict[str, None] = {}  # ordered set
         self.extras: list[str] = []
 
     def set_keyboard(self, keyboard: Keyboard) -> None:
-        """Modell wechseln, Ergebnisse behalten."""
+        """Change the model and keep the results."""
         self.keyboard = keyboard
         codes = keyboard.codes
         self.extras = [c for c in self.counts if c not in codes]

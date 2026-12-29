@@ -1,7 +1,7 @@
-"""Tastatureingaben lesen.
+"""Read keyboard input.
 
-SystemCapture  Tastencodes, wie das Betriebssystem sie an Programme gibt. Ohne Sonderrechte.
-DeviceCapture  Rohdaten direkt vom Gerät. Je System eine eigene Umsetzung.
+SystemCapture  Key codes as the system passes them to programs. No special rights.
+DeviceCapture  Raw data straight from the device. One implementation per system.
 """
 
 from __future__ import annotations

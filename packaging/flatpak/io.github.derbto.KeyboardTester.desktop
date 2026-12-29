@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Keyboard Tester
+Comment=Test every key and see its raw value
+Comment[de]=Jede Taste prüfen und ihren Rohwert sehen
+Exec=keyboard-tester
+Icon=io.github.derbto.KeyboardTester
+Categories=Utility;
+Keywords=keyboard;key;test;scancode;raw;
+Keywords[de]=Tastatur;Taste;Test;Scancode;Rohwert;

@@ -1,0 +1,67 @@
+# Build: flatpak-builder --user --install --force-clean --install-deps-from=flathub \
+#          build/flatpak packaging/flatpak/io.github.derbto.KeyboardTester.yml
+id: io.github.derbto.KeyboardTester
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+branch: stable
+command: keyboard-tester
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  # Raw device data from /dev/input. The user still needs read access there.
+  - --device=input
+
+modules:
+  - name: pyside6
+    buildsystem: simple
+    build-commands:
+      - pip3 install --no-index --no-deps --no-compile --target=/app/lib/keyboard-tester *.whl
+    cleanup:
+      - /lib/keyboard-tester/bin
+      - /lib/keyboard-tester/PySide6/Qt/qml
+      - /lib/keyboard-tester/PySide6/Qt/translations
+      - /lib/keyboard-tester/PySide6/Qt/libexec
+      - /lib/keyboard-tester/PySide6/designer
+      - /lib/keyboard-tester/PySide6/linguist
+      - /lib/keyboard-tester/PySide6/typesystems
+      - /lib/keyboard-tester/PySide6/include
+      - "*.pyi"
+    sources:
+      - type: file
+        only-arches: [x86_64]
+        url: https://files.pythonhosted.org/packages/84/58/7ecca315073e1ef37bacc1d5afcf005cb91a9ca1c98224d17cfd7bb252f4/pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl
+        sha256: a00502f8690532b30eb5a40fc2b9268cb43448c668030812f29b542c09f5cec2
+      - type: file
+        only-arches: [x86_64]
+        url: https://files.pythonhosted.org/packages/09/5d/9312919bf4b9697d55eab81345e7e549e0d45f0414452ef7624782f5721e/shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl
+        sha256: d03e14ac31e1c14929ac3962120000165a14d87ffef518c6b06457786c1b6f03
+      - type: file
+        only-arches: [aarch64]
+        url: https://files.pythonhosted.org/packages/39/0d/1c7559f3bd46a3b2edbf721e55a0bf573a0b6d2e1a111ff6f82594f8ac31/pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_39_aarch64.whl
+        sha256: 4974e608791e40f5280a5f6f001151705be0a3f5624c789b953a54ca56939b55
+      - type: file
+        only-arches: [aarch64]
+        url: https://files.pythonhosted.org/packages/bf/0f/bc297bc07a0bd424ea5e098c348536b8c9b40dba7afc3edca3780840894a/shiboken6-6.12.1-cp310-abi3-manylinux_2_39_aarch64.whl
+        sha256: dfaa78c84515c0ca6c960092e0482e92792073020afaa986e6ac5d4e35fb4cab
+
+  - name: keyboard-tester
+    buildsystem: simple
+    build-commands:
+      - cp -r src/keyboard_tester /app/lib/keyboard-tester/
+      - install -Dm755 keyboard-tester.sh /app/bin/keyboard-tester
+      - install -Dm644 src/keyboard_tester/icon.png /app/share/icons/hicolor/256x256/apps/$FLATPAK_ID.png
+      - install -Dm644 -t /app/share/applications packaging/flatpak/$FLATPAK_ID.desktop
+      - install -Dm644 -t /app/share/metainfo packaging/flatpak/$FLATPAK_ID.metainfo.xml
+      - install -Dm644 -t /app/share/licenses/$FLATPAK_ID LICENSE THIRD_PARTY.md
+    sources:
+      - type: dir
+        path: ../..
+        skip: [.git, .venv, build, dist, .flatpak-builder]
+      - type: script
+        dest-filename: keyboard-tester.sh
+        commands:
+          - export PYTHONPATH=/app/lib/keyboard-tester
+          - exec python3 -m keyboard_tester "$@"

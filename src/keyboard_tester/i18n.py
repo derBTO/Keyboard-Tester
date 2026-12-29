@@ -1,9 +1,9 @@
-"""Texte der Oberfläche auf Deutsch und Englisch."""
+"""UI texts in German and English."""
 
 import sys
 
 _TEXTS = {
-    # Schlüssel: (Deutsch, Englisch)
+    # key: (German, English)
     "keyboard": ("Tastatur", "Keyboard"),
     "legend": ("Beschriftung", "Legends"),
     "language": ("Sprache", "Language"),

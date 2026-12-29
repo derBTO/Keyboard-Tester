@@ -1,4 +1,4 @@
-"""Prüft das Eingabemodul des Systems, auf dem die Tests laufen."""
+"""Test the input module of the system the tests run on."""
 
 import os
 import struct
@@ -22,7 +22,7 @@ def test_program_starts_and_stops(tmp_path):
     assert "Traceback" not in result.stderr
 
 
-@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="nur Linux")
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Linux only")
 def test_evdev_decoding():
     from keyboard_tester.capture.linux import EVENT, DeviceCapture
 
@@ -42,7 +42,7 @@ def test_evdev_decoding():
     assert events[0].details == "MSC_SCAN 70004"
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="nur Windows")
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
 def test_windows_structures():
     import ctypes
 
@@ -55,7 +55,7 @@ def test_windows_structures():
     assert ctypes.sizeof(windows.RID_DEVICE_INFO) == 32
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="nur Windows")
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
 def test_windows_hid_reports(monkeypatch):
     from keyboard_tester.capture.windows import DeviceCapture
 
@@ -76,7 +76,7 @@ def test_windows_hid_reports(monkeypatch):
     ]
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="nur Windows")
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
 def test_windows_altgr_is_not_counted_as_control():
     import ctypes
 
@@ -99,7 +99,7 @@ def test_windows_altgr_is_not_counted_as_control():
             time.sleep(0.005)
 
     try:
-        for _ in range(20):  # beide Nachrichten brauchen denselben Zeitstempel
+        for _ in range(20):  # both messages need the same timestamp
             events.clear()
             post(handle, WM_KEYDOWN, 0x11, 0x001D0001)
             post(handle, WM_SYSKEYDOWN, 0x12, 0x21380001)

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.derbto.KeyboardTester</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Keyboard Tester</name>
+  <summary>Test every key and see its raw value</summary>
+  <summary xml:lang="de">Jede Taste prüfen und ihren Rohwert sehen</summary>
+  <developer id="io.github.derbto">
+    <name>BTO</name>
+  </developer>
+  <description>
+    <p>Shows your whole keyboard on screen. Each key turns green once it has been pressed, and the raw value that arrives is shown next to it. Made for checking used, repaired or water-damaged keyboards.</p>
+    <p xml:lang="de">Zeigt die ganze Tastatur auf dem Bildschirm. Jede Taste wird grün, sobald sie gedrückt wurde, und daneben steht der Rohwert, der gerade ankommt. Gedacht zum Prüfen gebrauchter, reparierter oder nass gewordener Tastaturen.</p>
+  </description>
+  <launchable type="desktop-id">io.github.derbto.KeyboardTester.desktop</launchable>
+  <url type="homepage">https://github.com/derBTO/Keyboard-Tester</url>
+  <url type="bugtracker">https://github.com/derBTO/Keyboard-Tester/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/derBTO/Keyboard-Tester/main/docs/screenshot-en.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.1" date="2026-12-29"/>
+    <release version="1.0.0" date="2026-12-29"/>
+  </releases>
+</component>

@@ -1,14 +1,14 @@
-# Fremdsoftware
+# Third-party software
 
-Der Quelltext in diesem Repository steht unter der MIT-Lizenz (siehe `LICENSE`). Die fertigen Downloads enthalten zusätzlich:
+The source code in this repository is under the MIT License (see `LICENSE`). The ready-made downloads also contain:
 
-| Software | Lizenz | Quelle |
+| Software | License | Source |
 |---|---|---|
 | Qt 6 | LGPL-3.0 | https://code.qt.io |
-| PySide6 (Qt for Python) und Shiboken6 | LGPL-3.0 | https://code.qt.io/cgit/pyside/pyside-setup.git |
-| Python | PSF License 2 | https://www.python.org |
-| PyInstaller-Startprogramm | GPL-2.0 mit Ausnahme für gebaute Programme | https://pyinstaller.org |
+| PySide6 (Qt for Python) and Shiboken6 | LGPL-3.0 | https://code.qt.io/cgit/pyside/pyside-setup.git |
+| Python (not in the Flatpak) | PSF License 2 | https://www.python.org |
+| PyInstaller bootloader (not in the Flatpak) | GPL-2.0 with an exception for built programs | https://pyinstaller.org |
 
-Qt und PySide6 liegen in den Downloads als eigene, austauschbare Bibliotheken bei. Du darfst sie durch eigene Fassungen ersetzen. Lizenztext der LGPL-3.0: https://www.gnu.org/licenses/lgpl-3.0.html
+Qt and PySide6 are included as separate, replaceable libraries. You may replace them with your own versions. Text of the LGPL-3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 
-Gigabyte und Aivia sind Marken ihrer Inhaber. Dieses Projekt steht in keiner Verbindung zu Gigabyte.
+Gigabyte and Aivia are trademarks of their owners. This project is not affiliated with Gigabyte.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "keyboard-tester"
-description = "Tastaturtester mit RAW-Anzeige für Windows, macOS und Linux"
+description = "Keyboard tester with raw value display for Windows, macOS and Linux"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

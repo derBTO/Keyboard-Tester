@@ -1,4 +1,4 @@
-"""Erzeugt icon.png, icon.ico und icon.icns. Braucht Pillow."""
+"""Creates icon.png, icon.ico and icon.icns. Needs Pillow."""
 
 from pathlib import Path
 

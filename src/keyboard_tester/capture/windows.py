@@ -1,7 +1,7 @@
-"""Windows: Fensternachrichten (WM_KEYDOWN) und Raw Input (WM_INPUT).
+"""Windows: window messages (WM_KEYDOWN) and Raw Input (WM_INPUT).
 
-Es wird bewusst kein globaler Tastatur-Hook verwendet. Beide Wege liefern nur
-Eingaben, solange das Fenster im Vordergrund ist.
+There is no global keyboard hook on purpose. Both ways only deliver
+input while the window is in the foreground.
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ class HID_INFO(ctypes.Structure):
 
 
 class RID_DEVICE_INFO(ctypes.Structure):
-    # Die Union ist 24 Byte groß, gebraucht wird nur der HID-Teil.
+    # The union is 24 bytes long, only the HID part is needed.
     class _U(ctypes.Union):
         _fields_ = [("hid", HID_INFO), ("_size", ctypes.c_byte * 24)]
 
@@ -109,9 +109,9 @@ def scancode_text(make: int, e0: bool, e1: bool = False) -> str:
 
 
 def _is_altgr_ghost(msg: w.MSG) -> bool:
-    """AltGr erzeugt bei vielen Layouts ein künstliches linkes Strg.
+    """AltGr creates a fake left Ctrl on many layouts.
 
-    Es liegt mit gleichem Zeitstempel direkt vor dem rechten Alt in der Warteschlange.
+    It sits in the queue right before the right Alt, with the same timestamp.
     """
     if msg.wParam != VK_CONTROL or msg.lParam >> 24 & 1:
         return False
@@ -149,7 +149,7 @@ class SystemCapture(QAbstractNativeEventFilter):
             return False, 0
         if not _is_altgr_ghost(msg):
             self._handle(msg)
-        # Alt+F4 soll das Fenster weiterhin schließen.
+        # Alt+F4 should still close the window.
         return not (msg.message == WM_SYSKEYDOWN and msg.wParam == VK_F4), 0
 
     def _handle(self, msg) -> None:
@@ -158,7 +158,7 @@ class SystemCapture(QAbstractNativeEventFilter):
         vk = msg.wParam & 0xFF
         pressed = msg.message in (WM_KEYDOWN, WM_SYSKEYDOWN)
         key = (scancode, extended, vk if scancode == 0 else 0)
-        # Die Druck-Taste meldet nur das Loslassen: als Impuls werten.
+        # PrtSc only reports its release: treat it as a pulse.
         pulse = not pressed and vk == VK_SNAPSHOT and key not in self._down
         if pressed:
             self._down.add(key)
@@ -187,7 +187,7 @@ class DeviceCapture(QAbstractNativeEventFilter):
         self._last: dict[tuple[int, int], bytes] = {}
         self._held_keys: set[tuple[int, int, int]] = set()
 
-    # --- Start und Stopp ---
+    # --- Start and stop ---
 
     def start(self) -> None:
         self._registered = self._collections()
@@ -202,7 +202,7 @@ class DeviceCapture(QAbstractNativeEventFilter):
         self._register(self._registered, RIDEV_REMOVE, RIDEV_REMOVE)
 
     def devices(self) -> list[DeviceInfo]:
-        """Alle Geräte mit Tastaturfunktion."""
+        """All devices that act as a keyboard."""
         found = {}
         for handle, kind in self._device_list():
             info = self._device(handle)
@@ -230,7 +230,7 @@ class DeviceCapture(QAbstractNativeEventFilter):
         return [] if got == ERROR else [(i.handle or 0, i.type) for i in items[:got]]
 
     def _collections(self) -> list[tuple[int, int]]:
-        """Alle HID-Sammlungen, die zu einer Tastatur gehören können."""
+        """All HID collections that may belong to a keyboard."""
         keyboards = {d.id for d in self.devices()}
         usages = [(1, 6), (0x0C, 1), (1, 0x80)]
         for handle, kind in self._device_list():
@@ -243,10 +243,10 @@ class DeviceCapture(QAbstractNativeEventFilter):
             result = user32.GetRawInputDeviceInfoW(
                 handle, RIDI_DEVICEINFO, ctypes.byref(data), ctypes.byref(size))
             usage = (data.u.hid.page, data.u.hid.usage)
-            # Seite 0x0D sind Touchpads und Stifte.
+            # Page 0x0D covers touchpads and pens.
             if result != ERROR and usage[0] not in (0, 0x0D) and usage not in usages:
                 usages.append(usage)
-        # Bekannte Tastaturen melden Sondertasten zum Teil über ein Mausinterface.
+        # Some known keyboards report special keys through a mouse interface.
         if any((d.vendor, d.product) in KNOWN_DEVICES for d in self._devices.values() if d):
             usages.append((1, 2))
         return usages
@@ -268,9 +268,9 @@ class DeviceCapture(QAbstractNativeEventFilter):
         match = re.search(r"VID[_&](?:[0-9A-F]{4})?([0-9A-F]{4})[_&]PID[_&]([0-9A-F]{4})",
                           path.value, re.I)
         if not match:
-            return DeviceInfo(0, 0, "PS/2 / intern")
+            return DeviceInfo(0, 0, "PS/2 / internal")
         name = ""
-        # Zugriff 0: nur Eigenschaften lesen, das Gerät bleibt für Windows frei.
+        # Access 0: only read properties, Windows keeps the device.
         file = kernel32.CreateFileW(path.value, 0, 3, None, 3, 0, None)
         if file and file != w.HANDLE(-1).value:
             text = ctypes.create_unicode_buffer(127)
@@ -279,7 +279,7 @@ class DeviceCapture(QAbstractNativeEventFilter):
             kernel32.CloseHandle(file)
         return DeviceInfo(int(match[1], 16), int(match[2], 16), name)
 
-    # --- Ereignisse ---
+    # --- Events ---
 
     def nativeEventFilter(self, event_type, message):
         if bytes(event_type) != b"windows_generic_MSG":
@@ -289,7 +289,7 @@ class DeviceCapture(QAbstractNativeEventFilter):
             data = self._read(msg.lParam)
             if data:
                 self._dispatch(data)
-        return False, 0  # Windows räumt die Daten im Standardhandler auf
+        return False, 0  # Windows frees the data in its default handler
 
     @staticmethod
     def _read(handle: int) -> bytes | None:
@@ -323,7 +323,7 @@ class DeviceCapture(QAbstractNativeEventFilter):
         pressed = not key.flags & 1
         ident = (handle, key.make, key.flags & 6)
         repeat = pressed and ident in self._held_keys
-        # Meldet Windows bei Druck nur das Loslassen, zählt das als Impuls.
+        # If Windows only reports the release of PrtSc, count it as a pulse.
         pulse = not pressed and key.vk == VK_SNAPSHOT and ident not in self._held_keys
         (self._held_keys.add if pressed else self._held_keys.discard)(ident)
         self._emit(KeyEvent(
@@ -337,7 +337,7 @@ class DeviceCapture(QAbstractNativeEventFilter):
         ))
 
     def _report(self, handle: int, report: bytes) -> None:
-        """HID-Report: Medientasten, Drehräder und Hersteller-Sondertasten."""
+        """HID report: media keys, wheels and vendor-specific keys."""
         info = self._device(handle)
         if info is None or info.id not in self._keyboards or not report:
             return
@@ -352,7 +352,7 @@ class DeviceCapture(QAbstractNativeEventFilter):
             self._emit(self._usage_event(page, usage, True, text, info))
         if usages or before:
             return
-        # Kein Tastenfeld im Report: Rohdaten zeigen, wenn sich etwas geändert hat.
+        # No key field in the report: show the raw data if it changed.
         if any(report[1:]) and self._last.get(ident) != report:
             self._emit(KeyEvent("device", text, pressed=None, device=info))
         self._last[ident] = report
@@ -394,7 +394,7 @@ class DeviceCapture(QAbstractNativeEventFilter):
             return
         self._emit(KeyEvent(
             source="device",
-            raw=f"Maus {mouse.button_flags:04X} {mouse.button_data:04X} {mouse.x} {mouse.y}",
+            raw=f"Mouse {mouse.button_flags:04X} {mouse.button_data:04X} {mouse.x} {mouse.y}",
             pressed=None,
             details=f"Flags {mouse.flags:04X}",
             device=info,

@@ -1,108 +1,120 @@
 # Keyboard Tester
 
-Tastaturtester für Windows, macOS und Linux. Das Fenster zeigt die ganze Tastatur, und jede Taste wird grün, sobald sie gedrückt wurde. Daneben steht der Rohwert, der gerade ankommt. Gedacht zum Prüfen gebrauchter, reparierter oder nass gewordener Tastaturen.
+A keyboard tester for Windows, macOS and Linux. The window shows the whole keyboard, and each key turns green once it has been pressed. The raw value that arrives is shown next to it. Made for checking used, repaired or water-damaged keyboards.
 
-Aktuelle Version: **1.0.0**. Änderungen stehen in [CHANGELOG.md](CHANGELOG.md). [English version](README.en.md)
+**English** | [Deutsch](README.de.md)
 
-![Keyboard Tester mit dem Modell Gigabyte Aivia Osmium](docs/screenshot.png)
+Current version: **1.0.1**. See [CHANGELOG.md](CHANGELOG.md) for changes.
 
-## Funktionen
+![Keyboard Tester with a US layout](docs/screenshot-en.png)
 
-- Fortschritt und Liste der Tasten, die noch fehlen
-- Letzter Rohwert in groß, dazu ein Protokoll mit Zeitstempel zum Kopieren
-- „Gerade gedrückt“ zeigt, welche Tasten gehalten werden oder klemmen
-- Zähler auf jeder Taste ab dem zweiten Druck
-- Modelle: Standard 100 %, 80 % und 60 %, Apple mit Ziffernblock, Gigabyte Aivia Osmium
-- Beschriftungen: Deutsch, US, UK, Französisch
-- Unbekannte Tasten erscheinen unter „Weitere Signale“
-- Oberfläche auf Deutsch und Englisch
+## Features
+
+- Progress and a list of keys that are still missing
+- The last raw value in large type, plus a timestamped log you can copy
+- "Currently held" shows which keys are held down or stuck
+- A counter on every key from the second press on
+- Models: standard 100 %, 80 % and 60 %, Apple 100 %, Gigabyte Aivia Osmium
+- Legends: German, US, UK, French
+- Unknown keys appear under "Other signals"
+- User interface in English and German
 
 ## Installation
 
-### Fertiges Programm
+### Ready-made program
 
-Lade unter **Releases** die Datei für dein System, entpacke sie und starte das Programm.
+Download the file for your system from **Releases**, unpack it and start the program.
 
-| System | Datei | Start |
+| System | File | Start |
 |---|---|---|
-| Windows 10 (ab 1809) und 11 | `Keyboard-Tester-Windows-x64.zip` | `KeyboardTester.exe` |
-| macOS mit Apple-Chip | `Keyboard-Tester-macOS-Apple-Silicon.zip` | `Keyboard Tester.app` |
-| macOS mit Intel-Chip | `Keyboard-Tester-macOS-Intel.zip` | `Keyboard Tester.app` |
-| Linux (ab glibc 2.39, z. B. Ubuntu 24.04) | `Keyboard-Tester-Linux-x64.tar.gz` | `KeyboardTester` |
+| Windows 10 (1809 or later) and 11 | `Keyboard-Tester-Windows-x64.zip` | `KeyboardTester.exe` |
+| macOS with Apple silicon | `Keyboard-Tester-macOS-Apple-Silicon.zip` | `Keyboard Tester.app` |
+| macOS with Intel chip | `Keyboard-Tester-macOS-Intel.zip` | `Keyboard Tester.app` |
+| Linux, any distribution with Flatpak | `Keyboard-Tester-Linux-x64.flatpak` | see below |
+| Linux without Flatpak (glibc 2.39 or later, e.g. Ubuntu 24.04, Arch, CachyOS) | `Keyboard-Tester-Linux-x64.tar.gz` | `KeyboardTester` |
 
-Die Programme sind nicht signiert, deshalb warnt das System beim ersten Start:
+The Windows and macOS programs are not signed, so the system warns you on first start:
 
-- **Windows:** „Weitere Informationen“ und dann „Trotzdem ausführen“.
-- **macOS:** Programm einmal öffnen und die Meldung schließen. Dann unter Systemeinstellungen > Datenschutz & Sicherheit auf „Dennoch öffnen“ klicken.
+- **Windows:** choose "More info", then "Run anyway".
+- **macOS:** open the program once and close the message. Then click "Open Anyway" in System Settings > Privacy & Security.
 
-Unter Linux mit X11 braucht Qt das Paket `libxcb-cursor0`.
+**Install and start the Flatpak:**
 
-### Aus dem Quelltext
+```
+flatpak install --user ./Keyboard-Tester-Linux-x64.flatpak
+flatpak run io.github.derbto.KeyboardTester
+```
 
-Du brauchst Python 3.10 oder neuer. Beim ersten Start wird Qt heruntergeladen.
+If Flatpak is missing, install it on Arch and CachyOS with `sudo pacman -S flatpak`. Flatpak fetches the runtime from Flathub by itself. Device RAW needs Flatpak 1.16 or later.
 
-- **Windows:** `start-windows.bat` doppelklicken
-- **macOS und Linux:** `./start-mac-linux.sh`
+### From source
 
-## Benutzung
+You need Python 3.10 or later. Qt is downloaded on first start.
 
-1. Wähle Tastatur und Beschriftung.
-2. Klicke ins Fenster und drücke jede Taste einmal.
-3. Unter dem Bild steht, welche Tasten noch offen sind.
+- **Windows:** double-click `start-windows.bat`
+- **macOS and Linux:** `./start-mac-linux.sh`
 
-Defekte nach einem Wasserschaden erkennst du so:
+On X11, Qt needs a few system packages for this, on Wayland it does not. Arch and CachyOS: `sudo pacman -S --needed xcb-util-cursor xcb-util-wm xcb-util-keysyms`. Ubuntu and Debian: `sudo apt install libxcb-cursor0`.
 
-| Anzeige | Bedeutung |
+## Usage
+
+1. Choose your keyboard and legends.
+2. Click into the window and press every key once.
+3. Keys that are still missing are listed below the picture.
+
+How to spot faults after a spill:
+
+| What you see | Meaning |
 |---|---|
-| Taste bleibt grau | Es kommt kein Signal an. |
-| Taste steht dauerhaft unter „Gerade gedrückt“ | Der Kontakt klemmt oder hat einen Kurzschluss. |
-| Zähler springt bei einem Druck um 2 oder mehr | Der Kontakt prellt. |
-| Eine andere Taste wird mit grün | Zwei Leitungen sind verbunden, oft durch Feuchtigkeit. |
+| A key stays grey | No signal arrives. |
+| A key stays under "Currently held" | The contact is stuck or shorted. |
+| The counter jumps by 2 or more on one press | The contact is bouncing. |
+| Another key turns green as well | Two lines are connected, often by moisture. |
 
-Lass eine nasse Tastatur vollständig trocknen, bevor du sie anschließt.
+Let a wet keyboard dry completely before you plug it in.
 
-## RAW-Anzeige
+## RAW display
 
-| | System | Geräte-RAW |
+| | System | Device RAW |
 |---|---|---|
-| Quelle | Tastencodes, die das System an Programme gibt | Rohdaten von der Tastatur |
-| Windows | Scancode und VK-Code | Raw Input, HID-Reports von Sondertasten. Ohne Freigabe, deshalb vorgewählt. |
-| Linux | Scancode und Keysym | evdev. Braucht Leserechte auf `/dev/input`. |
-| macOS | Virtueller Tastencode | IOKit HID. Braucht die Freigabe „Eingabeüberwachung“. |
+| Source | Key codes the system passes to programs | Raw data from the keyboard |
+| Windows | Scan code and VK code | Raw Input, HID reports of special keys. Needs no permission, so it is on by default. |
+| Linux | Scan code and keysym | evdev. Needs read access to `/dev/input`. |
+| macOS | Virtual key code | IOKit HID. Needs the "Input Monitoring" permission. |
 
-Läuft Geräte-RAW, zählen nur die Rohdaten. Die Systemcodes stehen zum Vergleich im Protokoll. Mit dem Feld „Gerät“ prüfst du bei mehreren Tastaturen nur eine davon.
+While device RAW is running, only the raw data counts. The system codes stay in the log for comparison. If you have several keyboards, use the "Device" field to test just one of them.
 
-**Freigabe unter Linux:** Dieser Befehl gilt bis zum nächsten Neustart oder Umstecken:
+**Permission on Linux:** this command lasts until the next reboot or replug:
 
 ```
 sudo setfacl -m u:$USER:r /dev/input/event*
 ```
 
-Solange die Freigabe gilt, können alle deine Programme Tastatureingaben mitlesen.
+It also covers the Flatpak. While it applies, all your programs can read keyboard input.
 
 ## Gigabyte Aivia Osmium
 
-Bei laufendem Geräte-RAW wird die Osmium an ihrer USB-Kennung `1044:7A03` erkannt. G1 bis G5, die Räder und die Aivia-Taste sind gestrichelt gezeichnet und zählen nicht zum Fortschritt.
+While device RAW is running, the Osmium is recognised by its USB ID `1044:7A03`. G1 to G5, the wheels and the Aivia key are drawn with dashed lines and do not count towards the progress.
 
-Welche Signale G1 bis G5 und die Aivia-Taste senden, ist nicht dokumentiert. Du kannst sie anlernen:
+It is not documented which signals G1 to G5 and the Aivia key send. You can teach them:
 
-1. Geräte-RAW einschalten.
-2. Rechtsklick auf die Taste im Bild, dann „Signal anlernen …“.
-3. Die Taste auf der Tastatur drücken.
+1. Turn on device RAW.
+2. Right-click the key in the picture and choose "Teach signal …".
+3. Press the key on the keyboard.
 
-Liegt auf einer G-Taste ein Makro mit normalen Buchstaben, leuchten diese Buchstaben. Die Fn-Taste und das Rad für die Beleuchtung arbeiten möglicherweise nur innerhalb der Tastatur und senden dann nichts an den Rechner. Die Lage der Sondertasten im Bild ist nur ungefähr.
+If a G key holds a macro with ordinary letters, those letters light up. The Fn key and the backlight wheel may only work inside the keyboard and send nothing to the computer. The position of the special keys in the picture is approximate.
 
-## Grenzen
+## Limits
 
-- Manche Tasten fängt das System ab. Die Windows-Taste kann das Startmenü öffnen und Druck das Bildschirmfoto. Klicke danach wieder ins Fenster.
-- Alt+F4 und Cmd-Kürzel bleiben aktiv.
-- Die Feststelltaste meldet unter macOS nur das Umschalten und wird kurz als gedrückt gezeigt.
+- The system intercepts some keys. The Windows key may open the Start menu and PrtSc the screenshot tool. Click back into the window afterwards.
+- Alt+F4 and Cmd shortcuts stay active.
+- On macOS, Caps Lock only reports toggling and is shown as a short press.
 
-## Datenschutz
+## Privacy
 
-Das Programm wertet Eingaben nur aus, solange sein Fenster aktiv ist. Es speichert keine Eingaben auf der Festplatte und baut keine Netzwerkverbindung auf. Das Protokoll liegt im Arbeitsspeicher und ist nach dem Beenden weg. Gespeichert werden nur Einstellungen und angelernte Signale.
+The program only processes input while its window is active. It writes no input to disk and opens no network connection. The log is kept in memory and is gone after you quit. Only settings and taught signals are saved.
 
-## Entwicklung
+## Development
 
 ```
 python -m pip install -e ".[dev]"
@@ -111,18 +123,19 @@ ruff check .
 pyinstaller packaging/keyboard-tester.spec
 ```
 
-| Pfad | Inhalt |
+| Path | Content |
 |---|---|
-| `src/keyboard_tester/app.py` | Hauptfenster |
-| `src/keyboard_tester/keyboard_view.py` | gezeichnete Tastatur |
-| `src/keyboard_tester/layouts.py` | Modelle und Beschriftungen |
-| `src/keyboard_tester/keycodes.py` | Übersetzung der Rohcodes |
-| `src/keyboard_tester/capture/` | Eingabe je System |
+| `src/keyboard_tester/app.py` | Main window |
+| `src/keyboard_tester/keyboard_view.py` | Painted keyboard |
+| `src/keyboard_tester/layouts.py` | Models and legends |
+| `src/keyboard_tester/keycodes.py` | Translation of raw codes |
+| `src/keyboard_tester/capture/` | Input for each system |
+| `packaging/` | PyInstaller and Flatpak builds |
 
-Eigene Tastatur ergänzen: [docs/TASTATUR-HINZUFUEGEN.md](docs/TASTATUR-HINZUFUEGEN.md).
+To add your own keyboard, see [docs/ADDING-A-KEYBOARD.md](docs/ADDING-A-KEYBOARD.md).
 
-**Neue Version:** Nummer in `src/keyboard_tester/__init__.py` ändern, CHANGELOG ergänzen, dann einen Tag setzen: `git tag v1.0.1 && git push --tags`. GitHub baut die Downloads und legt das Release an.
+**New version:** change the number in `src/keyboard_tester/__init__.py` and `packaging/flatpak/*.metainfo.xml`, update the changelog, then push a tag: `git tag v1.2.3 && git push origin v1.2.3`. GitHub builds the downloads and creates the release.
 
-## Lizenz
+## License
 
-MIT, siehe [LICENSE](LICENSE). Die fertigen Downloads enthalten Qt unter LGPL-3.0, siehe [THIRD_PARTY.md](THIRD_PARTY.md). Kein Projekt von Gigabyte.
+MIT, see [LICENSE](LICENSE). The downloads include Qt under LGPL-3.0, see [THIRD_PARTY.md](THIRD_PARTY.md). Not affiliated with Gigabyte.

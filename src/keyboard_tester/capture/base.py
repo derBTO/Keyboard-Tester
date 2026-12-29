@@ -1,4 +1,4 @@
-"""Gemeinsame Typen der Eingabemodule."""
+"""Types shared by the input modules."""
 
 from __future__ import annotations
 
@@ -24,22 +24,22 @@ class DeviceInfo:
 
 @dataclass(frozen=True)
 class KeyEvent:
-    source: str  # "system" oder "device"
-    raw: str  # Rohwert, so wie er ankommt
-    code: str | None = None  # Tastenname, None = unbekanntes Signal
-    pressed: bool | None = True  # None = Impuls ohne Loslassen (z. B. Drehrad)
+    source: str  # "system" or "device"
+    raw: str  # raw value as it arrives
+    code: str | None = None  # key name, None = unknown signal
+    pressed: bool | None = True  # None = pulse without release (e.g. a wheel)
     details: str = ""
     device: DeviceInfo | None = None
     repeat: bool = False
 
     @property
     def signature(self) -> str:
-        """Schlüssel zum Wiedererkennen unbekannter Signale."""
+        """Key for recognising unknown signals again."""
         return f"{self.device.id if self.device else '-'}|{self.raw}"
 
 
 class DeviceError(Exception):
-    """Geräte-RAW nicht verfügbar. reason: "permission", "none" oder "failed"."""
+    """Device RAW not available. reason: "permission", "none" or "failed"."""
 
     def __init__(self, reason: str, detail: str = ""):
         super().__init__(detail or reason)
@@ -47,7 +47,7 @@ class DeviceError(Exception):
 
 
 class KeySwallower(QObject):
-    """Hält Tasten von der Oberfläche fern, damit Tab, Leertaste usw. nichts auslösen."""
+    """Keeps keys away from the UI so that Tab, Space etc. trigger nothing."""
 
     def __init__(self, is_active, on_key=None):
         super().__init__()
@@ -60,7 +60,7 @@ class KeySwallower(QObject):
             event.accept()
             return True
         if kind in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease) and self._is_active():
-            # Qt liefert dasselbe Ereignis erst ans Fenster, dann ans Widget.
+            # Qt delivers the same event to the window first, then to the widget.
             if self._on_key and isinstance(obj, QWindow):
                 self._on_key(event, kind == QEvent.Type.KeyPress)
             return True
